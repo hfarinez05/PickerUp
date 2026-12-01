@@ -1,6 +1,7 @@
 import {
   doc,
   updateDoc,
+  deleteDoc,
   getDocs,
   query,
   collection,
@@ -26,6 +27,24 @@ window.desactivarPorId = async (id) => {
   const ref = doc(db, "usuarios", id);
   await updateDoc(ref, { activo: false });
   alert(`Usuario ${id} desactivado`);
+};
+
+// 🗑️ Eliminar usuario por ID
+window.eliminarPorId = async (id, boton) => {
+  const confirmar = confirm(
+    "¿Seguro que quieres eliminar este usuario? Esta acción no se puede deshacer.",
+  );
+  if (!confirmar) return;
+
+  try {
+    await deleteDoc(doc(db, "usuarios", id));
+    // Quita la fila de la lista visible
+    boton.closest("li").remove();
+    alert("Usuario eliminado");
+  } catch (error) {
+    console.error("Error al eliminar:", error);
+    alert("No se pudo eliminar el usuario");
+  }
 };
 
 // 👉 Buscar usuario por correo
@@ -60,6 +79,7 @@ window.buscarPorCorreo = async () => {
         <div class="acciones">
           <button class="btn-activar" onclick="activarPorId('${docu.id}')">Activar</button>
           <button class="btn-desactivar" onclick="desactivarPorId('${docu.id}')">Desactivar</button>
+          <button class="btn-eliminar" onclick="eliminarPorId('${docu.id}', this)">Eliminar</button>
         </div>
       </li>`;
   });
@@ -90,6 +110,7 @@ window.buscarActivos = async () => {
         <div class="acciones">
           <button class="btn-activar" onclick="activarPorId('${docu.id}')">Activar</button>
           <button class="btn-desactivar" onclick="desactivarPorId('${docu.id}')">Desactivar</button>
+          <button class="btn-eliminar" onclick="eliminarPorId('${docu.id}', this)">Eliminar</button>
         </div>
       </li>`;
   });
@@ -120,6 +141,7 @@ window.buscarInactivos = async () => {
         <div class="acciones">
           <button class="btn-activar" onclick="activarPorId('${docu.id}')">Activar</button>
           <button class="btn-desactivar" onclick="desactivarPorId('${docu.id}')">Desactivar</button>
+          <button class="btn-eliminar" onclick="eliminarPorId('${docu.id}', this)">Eliminar</button>
         </div>
       </li>`;
   });
